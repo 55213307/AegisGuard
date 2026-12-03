@@ -3,6 +3,11 @@ from datetime import date, datetime
 from pydantic import BaseModel
 
 
+class ServiceStatus(BaseModel):
+    status: str  # ok / warn / down / unknown
+    label: str
+
+
 class DashboardSummary(BaseModel):
     total_customers: int
     active_customers: int
@@ -10,6 +15,7 @@ class DashboardSummary(BaseModel):
     locked_accounts: int
     pending_accounts: int
     platform_status: str
+    services: dict[str, ServiceStatus]
 
 
 class GrowthPoint(BaseModel):

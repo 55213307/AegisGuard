@@ -16,6 +16,7 @@ from app.schemas.dashboard import (
     DashboardSummary,
     GrowthPoint,
 )
+from app.services import platform_status
 
 router = APIRouter(prefix="/api/dashboard", tags=["dashboard"], dependencies=[Depends(get_current_admin)])
 
@@ -34,9 +35,12 @@ def dashboard_summary(db: Session = Depends(get_db)) -> DashboardSummary:
     locked_accounts = db.query(Account).filter(Account.customer_status == AccountStatus.LOCKED).count()
     monitoring_accounts = db.query(Account).filter(Account.customer_status == AccountStatus.ACTIVE).count()
 
-    # TODO: wire this up to a real health check (Wazuh / worker liveness)
-    # once that integration exists — for now it just reports the API is up.
-    platform_status = "Operational"
+    # Each service is checked now, not assumed (see services/platform_status.py).
+    services = {
+        "api_server": platform_status.api_server(),
+        "database": platform_status.database(db),
+        "company_portal": platform_status.company_portal(),
+    }
 
     return DashboardSummary(
         total_customers=total_customers,
@@ -44,7 +48,8 @@ def dashboard_summary(db: Session = Depends(get_db)) -> DashboardSummary:
         monitoring_accounts=monitoring_accounts,
         locked_accounts=locked_accounts,
         pending_accounts=pending_accounts,
-        platform_status=platform_status,
+        platform_status=platform_status.overall(services),
+        services=services,
     )
 
 

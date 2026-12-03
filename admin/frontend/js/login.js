@@ -2,8 +2,6 @@ const form = document.getElementById("loginForm");
 const errorMessage = document.getElementById("errorMessage");
 const usernameInput = document.getElementById("username");
 const passwordInput = document.getElementById("password");
-const windowsSignInBtn = document.getElementById("windowsSignIn");
-
 function clearFieldErrors() {
   usernameInput.classList.remove("error", "success");
   passwordInput.classList.remove("error", "success");
@@ -76,9 +74,4 @@ form.addEventListener("submit", async (event) => {
   } finally {
     submitBtn.disabled = false;
   }
-});
-
-windowsSignInBtn.addEventListener("click", () => {
-  // TODO: wire up Windows/SSO sign-in once that backend auth flow is defined.
-  console.log("Windows sign-in clicked");
 });

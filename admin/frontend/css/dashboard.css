@@ -451,7 +451,7 @@ h2,
 /* Platform service status sub-cards */
 .service-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 20px;
 }
 
@@ -480,6 +480,10 @@ h2,
 
 .service-dot[data-status="warn"] {
   background: var(--status-warn);
+}
+
+.service-dot[data-status="down"] {
+  background: #ed5966;
 }
 
 .service-name {

@@ -40,6 +40,25 @@ function renderStats(data) {
   });
 }
 
+function renderServices(services) {
+  document.querySelectorAll(".service-card[data-service]").forEach((card) => {
+    const service = services[card.dataset.service] || { status: "unknown", label: "--" };
+    card.querySelector(".service-dot").dataset.status = service.status;
+    card.querySelector(".service-state").textContent = service.label;
+  });
+}
+
+// The summary request itself failed, so none of the checks could run.
+function renderServicesUnavailable() {
+  renderServices({
+    api_server: { status: "down", label: "Not responding" },
+    database: { status: "unknown", label: "Unknown" },
+    company_portal: { status: "unknown", label: "Unknown" },
+  });
+  const platform = document.querySelector('[data-stat="platformStatus"]');
+  if (platform) platform.textContent = "Down";
+}
+
 async function loadDashboardSummary() {
   // Only dashboard.html has these stat cards; other pages that also load
   // this script (for the shared sidebar/logout) can skip the fetch.
@@ -48,8 +67,10 @@ async function loadDashboardSummary() {
   try {
     const summary = await apiFetch("/api/dashboard/summary");
     renderStats(summary);
+    renderServices(summary.services);
   } catch (err) {
     console.error("Failed to load dashboard summary", err);
+    renderServicesUnavailable();
   }
 }
 
